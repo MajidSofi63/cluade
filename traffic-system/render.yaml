@@ -1,0 +1,38 @@
+services:
+  # ── FastAPI Backend ────────────────────────────────────────────────────
+  - type: web
+    name: trafficai-backend
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: HF_API_TOKEN
+        sync: false          # Set manually in Render dashboard
+      - key: TOMTOM_API_KEY
+        sync: false          # Set manually in Render dashboard
+    healthCheckPath: /health
+
+  # ── React Frontend (Static Site) ──────────────────────────────────────
+  - type: web
+    name: trafficai-frontend
+    runtime: static
+    region: singapore
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_TOMTOM_KEY
+        sync: false          # Set manually in Render dashboard
+      - key: VITE_API_URL
+        value: https://trafficai-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://trafficai-backend.onrender.com/$1
+      - type: rewrite
+        source: /*
+        destination: /index.html

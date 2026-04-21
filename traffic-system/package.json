@@ -1,0 +1,16 @@
+{
+  "name": "smart-traffic-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["frontend", "backend-node"],
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend-py": "cd backend && uvicorn main:app --reload --port 8000",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend-py\"",
+    "build": "cd frontend && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && pip install -r requirements.txt"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
